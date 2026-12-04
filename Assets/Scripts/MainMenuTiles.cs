@@ -6,6 +6,7 @@ public class MainMenuTiles : MonoBehaviour
     public int menu = 1;
     public GameObject[] menus;
     public GameObject grid;
+    public GameObject helpgrid;
     public RectTransform[] transition;
     public float transitionPos = 5;
     public bool transitionOut = true;
@@ -49,5 +50,6 @@ public class MainMenuTiles : MonoBehaviour
         }
         menus[menu - 1].SetActive(true);
         grid.SetActive(menu == 1);
+        helpgrid.SetActive(menu == 2);
     }
 }
