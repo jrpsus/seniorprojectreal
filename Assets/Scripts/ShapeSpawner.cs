@@ -46,6 +46,11 @@ public class ShapeSpawner : MonoBehaviour
     const int reqTiles = 4;
     public int clears = 0;
     public int combo = 0;
+
+    public int totalClears = 0;
+    public int bestCombo = 0;
+    public int abilitiesUsed = 0;
+
     int tempCategory = 0;
     int ticks = 0;
     float timer = 0f;
@@ -489,7 +494,7 @@ public class ShapeSpawner : MonoBehaviour
             lifelostscreen.SetActive(true);
             lifelost.SetAlpha(0.6f);
             game.SpawnText(new UnityEngine.Color(0.9f, 0.2f, 0.2f), "-" + amount + " lives", game.text[2].rectTransform.position + Vector3.left * 250);
-            audio.PlayOneShot(sfx[2]);
+            soundaudio.PlayOneShot(sfx[2]);
         }
         return amount;
     }
@@ -568,11 +573,13 @@ public class ShapeSpawner : MonoBehaviour
                     if (game.spades <= 0) break;
                     ClearAllInRadius(squares[FindMain()].pos, 3);
                     game.spades--;
+                    abilitiesUsed++;
                     break;
                 case 2:
                     if (game.drills <= 0) break;
                     ClearAllInRowAndColumn(squares[FindMain()].pos);
                     game.drills--;
+                    abilitiesUsed++;
                     break;
                 default:
                     break;
@@ -599,7 +606,7 @@ public class ShapeSpawner : MonoBehaviour
                 total++;
             }
         }
-        if (total > 0) audio.PlayOneShot(sfx[0]);
+        if (total > 0) soundaudio.PlayOneShot(sfx[0]);
     }
     public void ClearAllInRowAndColumn(Vector2 pos)
     {
@@ -620,7 +627,7 @@ public class ShapeSpawner : MonoBehaviour
                 total++;
             }
         }
-        if (total > 0) audio.PlayOneShot(sfx[0]);
+        if (total > 0) soundaudio.PlayOneShot(sfx[0]);
     }
     public void CheckControlledCollisions()
     {
@@ -650,7 +657,7 @@ public class ShapeSpawner : MonoBehaviour
             }
             pp.subactive[id] = true;
             game.transitionOut2 = false;
-            audio.PlayOneShot(pp.sfx[2]);
+            soundaudio.PlayOneShot(pp.sfx[2]);
             popup.SetActive(true);
         }
         
@@ -722,7 +729,7 @@ public class ShapeSpawner : MonoBehaviour
                         {
                             if (!playerTurn)
                             {
-                                if (squares[k].main) audio.PlayOneShot(sfx[0]);
+                                if (squares[k].main) soundaudio.PlayOneShot(sfx[0]);
                                 squares[k].controlled = false;
                                 squares[k].main = false;
                             }
@@ -771,8 +778,10 @@ public class ShapeSpawner : MonoBehaviour
                         {
                             combo++;
                             if (combo >= 1) game.SpawnText(new UnityEngine.Color(0.1f, 0.9f, 0.5f), "x" + combo + " combo", game.text[0].rectTransform.position + Vector3.left * 250);
-                            audio.PlayOneShot(sfx[(combo >= 6) ? 10 : combo + 4]);
+                            soundaudio.PlayOneShot(sfx[(combo >= 6) ? 10 : combo + 4]);
                             clears = 0;
+                            totalClears++;
+                            if (combo > bestCombo) bestCombo = combo;
                         }
                         else if (!playerTurn) combo = 0;
                         playerTurn = true;
@@ -794,22 +803,22 @@ public class ShapeSpawner : MonoBehaviour
                     {
                         if (countdownAnimation > 2.0f && countdownAnimation <= 3.0f) {
                             game.SpawnBigText(UnityEngine.Color.white, "3", new Vector3(960f, 540f, 0f));
-                            audio.PlayOneShot(sfx[11]);
+                            soundaudio.PlayOneShot(sfx[11]);
                         }
                         else if (countdownAnimation > 1.0f && countdownAnimation <= 2.0f)
                         {
                             game.SpawnBigText(UnityEngine.Color.white, "2", new Vector3(960f, 540f, 0f));
-                            audio.PlayOneShot(sfx[11]);
+                            soundaudio.PlayOneShot(sfx[11]);
                         }
                         else if (countdownAnimation > 0.0f && countdownAnimation <= 1.0f)
                         {
                             game.SpawnBigText(UnityEngine.Color.white, "1", new Vector3(960f, 540f, 0f));
-                            audio.PlayOneShot(sfx[11]);
+                            soundaudio.PlayOneShot(sfx[11]);
                         }
                         else if (countdownAnimation <= 0.0f)
                         {
                             game.SpawnBigText(UnityEngine.Color.white, "GO", new Vector3(960f, 540f, 0f));
-                            audio.PlayOneShot(sfx[11]);
+                            soundaudio.PlayOneShot(sfx[11]);
                             countdownAnimation = -99999999f;
                         }
                         countdownAnimation -= 1.0f;

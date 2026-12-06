@@ -11,11 +11,12 @@ public class Interface : MonoBehaviour
     public int spades = 0;
     public int drills = 0;
     public int nextLevel = 200;
-    public float musicVolume = 0.5f;
-    public float soundVolume = 0.5f;
+    public float musicVolume;
+    public float soundVolume;
     const int levelPercentIncrease = 50;
     public GameObject textObject;
     public GameObject bigTextObject;
+    public SettingsScript volume;
     public TextMeshProUGUI[] text;
     public RectTransform[] transition;
     public PopupScript popup;
@@ -29,6 +30,7 @@ public class Interface : MonoBehaviour
     public string nextScene = "Main Menu";
     void Start()
     {
+        volume = GameObject.FindGameObjectWithTag("Volume").GetComponent<SettingsScript>();
         popup = GameObject.FindGameObjectWithTag("Popup").GetComponent<PopupScript>();
         shapespawner = GameObject.FindGameObjectWithTag("ShapeSpawner").GetComponent<ShapeSpawner>();
     }
@@ -36,12 +38,14 @@ public class Interface : MonoBehaviour
     {
         if (musicVolume != (float)(v / 100f)) audio.PlayOneShot(popup.sfx[(musicVolume < (float)(v / 100f)) ? 0 : 1]);
         musicVolume = (float)(v / 100f);
+        if (volume != null) volume.musicVolume = musicVolume;
         popup.text[2].text = "Music Volume: " + Mathf.Round(v);
     }
     public void setSoundVolume(float v)
     {
         if (soundVolume != (float)(v / 100f)) audio.PlayOneShot(popup.sfx[(soundVolume < (float)(v / 100f)) ? 0 : 1]);
         soundVolume = (float)(v / 100f);
+        if (volume != null) volume.soundVolume = soundVolume;
         popup.text[3].text = "Sound Volume: " + Mathf.Round(v);
     }
     public void SpawnText(Color color, string text, Vector3 pos)
@@ -59,6 +63,14 @@ public class Interface : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (volume == null)
+        {
+            volume = GameObject.FindGameObjectWithTag("Volume").GetComponent<SettingsScript>();
+            volume.Refresh(true);
+            musicVolume = volume.musicVolume;
+            soundVolume = volume.soundVolume;
+            audio.volume = volume.soundVolume;
+        }
         if (transitionOut) transitionPos += 5f * Time.unscaledDeltaTime;
         else transitionPos -= 5f * Time.unscaledDeltaTime;
 
@@ -72,6 +84,9 @@ public class Interface : MonoBehaviour
         text[2].text = lives.ToString();
         text[3].text = spades.ToString();
         text[4].text = drills.ToString();
+        text[5].text = "Total Clears: " + shapespawner.totalClears;
+        text[6].text = "Best Combo: x" + shapespawner.bestCombo;
+        text[7].text = "Abilities Used: " + shapespawner.abilitiesUsed;
 
         if (score >= nextLevel)
         {

@@ -13,9 +13,12 @@ public class MainMenuTiles : MonoBehaviour
     public string nextScene = "Game";
     public AudioSource audio;
     public AudioClip[] sfx;
+    public SettingsScript volume;
     //public Animation anim;
     void Start()
     {
+        volume = GameObject.FindGameObjectWithTag("Volume").GetComponent<SettingsScript>();
+        volume.Refresh(true);
         audio.Play();
         Time.timeScale = 1.0f;
     }
@@ -28,6 +31,15 @@ public class MainMenuTiles : MonoBehaviour
     public void LoadMenu(int m)
     {
         menu = m;
+        volume.Refresh(true);
+    }
+    public void SetMusicVolume(float value)
+    {
+        volume.SetMusicVolume(value);
+    }
+    public void SetSoundVolume(float value)
+    {
+        volume.SetSoundVolume(value);
     }
     public void QuitGame()
     {
@@ -42,7 +54,7 @@ public class MainMenuTiles : MonoBehaviour
         transition[0].position = new Vector3(960, 540 + Mathf.Pow(transitionPos, 3), 0);
         transition[1].position = new Vector3(960, 540 - Mathf.Pow(transitionPos, 3), 0);
 
-        if (transitionPos < 5 && !transitionOut) SceneManager.LoadScene(nextScene);
+        if (transitionPos < 5 && !transitionOut) volume.LoadScene(nextScene);
 
         for (int i = 0; i < menus.Length; i++)
         {

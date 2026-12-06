@@ -10,6 +10,11 @@ TagManager:
   - Canvas
   - Popup
   - LifeLost
+  - Volume
+  - MusicVolume
+  - SoundVolume
+  - MusicVolume2
+  - SoundVolume2
   layers:
   - Default
   - TransparentFX
